@@ -4,6 +4,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 CACHE_DIR = DATA_DIR / "cache"
 LEDGER_FILE = DATA_DIR / "predictions_ledger.json"
+LEDGER_PATH = LEDGER_FILE
 OUTPUT_FILE = DATA_DIR / "stats.json"
 
 SCHEMA_VERSION = "2.0"
