@@ -1,0 +1,16 @@
+{
+  "schema_version": "2.0",
+  "updated_at": "2026-12-29T11:30:00Z",
+  "updated_at_cet": "2026-12-29 12:30 CET",
+  "model": "v2-bayes-wilson-oos",
+  "market_regime_1d": "neutral",
+  "tech_regime_1d": "neutral",
+  "summary": {
+    "ok": 0,
+    "skip": 0,
+    "err": 0,
+    "api_credits_used": 0,
+    "api_credits_budget": 800
+  },
+  "tickers": {}
+}
