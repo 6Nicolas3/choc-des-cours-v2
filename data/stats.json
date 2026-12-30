@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at": "2026-12-30T13:58:06+00:00",
+  "generated_at": "2026-12-30T14:19:47+00:00",
   "run_mode": "github_actions_free",
   "provider": "twelve_data",
   "api_credits_used": 2,
@@ -68,33 +68,35 @@
       "data_source": "twelve_data",
       "fetch_status_1h": "ok_inc",
       "fetch_status_1d": "cache_only",
-      "last_price": 1.0608,
-      "atr_1h": 0.001,
+      "last_price": 1.061,
+      "atr_1h": 0.0009,
       "atr_pct_1h": 0.09,
-      "rsi_14_1h": 32.39,
+      "rsi_14_1h": 34.78,
       "regime_1d": "trend_down",
       "vol_ratio_1d": null,
       "rel_strength_20d_pct": -1.92,
-      "bars_1h_count": 1217,
+      "bars_1h_count": 1218,
       "bars_1d_count": 400,
       "signal_status": "no_trade",
       "suggested_side": "none",
       "prediction_confidence": "faible",
-      "edge_score": 0.33,
-      "suggested_entry": 1.0608,
+      "edge_score": 0.34,
+      "suggested_entry": 1.061,
       "suggested_sl": 1.0623,
-      "suggested_tp1": 1.0585,
-      "suggested_tp2": 1.0563,
+      "suggested_tp1": 1.059,
+      "suggested_tp2": 1.0569,
       "breakeven_prob_tp1": 0.4,
-      "n_long": 230,
-      "n_short": 226,
-      "prob_tp1_long_adj": 0.3,
-      "prob_tp1_short_adj": 0.398,
-      "wilson_lb_long": 0.245,
-      "wilson_lb_short": 0.342,
-      "expectancy_r_long": -0.322,
-      "expectancy_r_short": -0.065,
-      "oos_prob_tp1": 0.235
+      "n_long": 231,
+      "n_short": 227,
+      "prob_tp1_long_adj": 0.299,
+      "prob_tp1_short_adj": 0.401,
+      "wilson_lb_long": 0.244,
+      "wilson_lb_short": 0.345,
+      "expectancy_r_long": -0.325,
+      "expectancy_r_short": -0.059,
+      "oos_prob_tp1": 0.246,
+      "ema20_1d": 1.0713,
+      "rsi_14_1d": 29.77
     },
     {
       "id": "rivn",
@@ -130,7 +132,9 @@
       "wilson_lb_short": 0.406,
       "expectancy_r_long": -0.207,
       "expectancy_r_short": 0.089,
-      "oos_prob_tp1": 0.469
+      "oos_prob_tp1": 0.469,
+      "ema20_1d": 12.4487,
+      "rsi_14_1d": 53.88
     },
     {
       "id": "snap",
@@ -166,7 +170,9 @@
       "wilson_lb_short": 0.369,
       "expectancy_r_long": 0.032,
       "expectancy_r_short": -0.005,
-      "oos_prob_tp1": 0.407
+      "oos_prob_tp1": 0.407,
+      "ema20_1d": 5.5535,
+      "rsi_14_1d": 51.44
     },
     {
       "id": "path",
@@ -202,7 +208,9 @@
       "wilson_lb_short": 0.367,
       "expectancy_r_long": -0.069,
       "expectancy_r_short": -0.011,
-      "oos_prob_tp1": 0.573
+      "oos_prob_tp1": 0.573,
+      "ema20_1d": 9.8016,
+      "rsi_14_1d": 31.48
     },
     {
       "id": "sofi",
@@ -238,7 +246,9 @@
       "wilson_lb_short": 0.384,
       "expectancy_r_long": -0.061,
       "expectancy_r_short": 0.032,
-      "oos_prob_tp1": 0.47
+      "oos_prob_tp1": 0.47,
+      "ema20_1d": 13.1364,
+      "rsi_14_1d": 43.21
     },
     {
       "id": "aal",
@@ -274,7 +284,9 @@
       "wilson_lb_short": 0.449,
       "expectancy_r_long": -0.123,
       "expectancy_r_short": 0.195,
-      "oos_prob_tp1": 0.482
+      "oos_prob_tp1": 0.482,
+      "ema20_1d": 12.3138,
+      "rsi_14_1d": 46.82
     },
     {
       "id": "intc",
@@ -310,7 +322,9 @@
       "wilson_lb_short": 0.44,
       "expectancy_r_long": -0.165,
       "expectancy_r_short": 0.173,
-      "oos_prob_tp1": 0.518
+      "oos_prob_tp1": 0.518,
+      "ema20_1d": 57.6937,
+      "rsi_14_1d": 47.25
     },
     {
       "id": "nu",
@@ -346,7 +360,9 @@
       "wilson_lb_short": 0.385,
       "expectancy_r_long": -0.033,
       "expectancy_r_short": 0.033,
-      "oos_prob_tp1": 0.481
+      "oos_prob_tp1": 0.481,
+      "ema20_1d": 12.7835,
+      "rsi_14_1d": 53.87
     },
     {
       "id": "smci",
@@ -382,7 +398,9 @@
       "wilson_lb_short": 0.412,
       "expectancy_r_long": -0.101,
       "expectancy_r_short": 0.103,
-      "oos_prob_tp1": 0.341
+      "oos_prob_tp1": 0.341,
+      "ema20_1d": 25.4094,
+      "rsi_14_1d": 52.55
     },
     {
       "id": "pltr",
@@ -418,7 +436,9 @@
       "wilson_lb_short": 0.379,
       "expectancy_r_long": -0.043,
       "expectancy_r_short": 0.019,
-      "oos_prob_tp1": 0.432
+      "oos_prob_tp1": 0.432,
+      "ema20_1d": 192.8949,
+      "rsi_14_1d": 68.17
     },
     {
       "id": "soun",
@@ -454,7 +474,9 @@
       "wilson_lb_short": 0.457,
       "expectancy_r_long": -0.349,
       "expectancy_r_short": 0.219,
-      "oos_prob_tp1": 0.6
+      "oos_prob_tp1": 0.6,
+      "ema20_1d": 2.7514,
+      "rsi_14_1d": 43.91
     },
     {
       "id": "ionq",
@@ -490,7 +512,9 @@
       "wilson_lb_short": 0.426,
       "expectancy_r_long": -0.25,
       "expectancy_r_short": 0.139,
-      "oos_prob_tp1": 0.444
+      "oos_prob_tp1": 0.444,
+      "ema20_1d": 31.0069,
+      "rsi_14_1d": 52.76
     },
     {
       "id": "hood",
@@ -526,7 +550,9 @@
       "wilson_lb_short": 0.377,
       "expectancy_r_long": -0.131,
       "expectancy_r_short": 0.013,
-      "oos_prob_tp1": 0.444
+      "oos_prob_tp1": 0.444,
+      "ema20_1d": 72.6291,
+      "rsi_14_1d": 47.42
     },
     {
       "id": "mara",
@@ -562,7 +588,9 @@
       "wilson_lb_short": 0.452,
       "expectancy_r_long": -0.269,
       "expectancy_r_short": 0.205,
-      "oos_prob_tp1": 0.476
+      "oos_prob_tp1": 0.476,
+      "ema20_1d": 5.0386,
+      "rsi_14_1d": 42.56
     },
     {
       "id": "nio",
@@ -598,7 +626,9 @@
       "wilson_lb_short": 0.414,
       "expectancy_r_long": -0.211,
       "expectancy_r_short": 0.11,
-      "oos_prob_tp1": 0.525
+      "oos_prob_tp1": 0.525,
+      "ema20_1d": 2.6302,
+      "rsi_14_1d": 43.38
     },
     {
       "id": "tte",
@@ -634,7 +664,9 @@
       "wilson_lb_short": 0.363,
       "expectancy_r_long": 0.104,
       "expectancy_r_short": -0.023,
-      "oos_prob_tp1": 0.463
+      "oos_prob_tp1": 0.463,
+      "ema20_1d": 84.6248,
+      "rsi_14_1d": 53.95
     },
     {
       "id": "ko",
@@ -670,7 +702,9 @@
       "wilson_lb_short": 0.355,
       "expectancy_r_long": 0.005,
       "expectancy_r_short": -0.043,
-      "oos_prob_tp1": 0.386
+      "oos_prob_tp1": 0.386,
+      "ema20_1d": 94.4167,
+      "rsi_14_1d": 51.16
     },
     {
       "id": "pg",
@@ -706,7 +740,9 @@
       "wilson_lb_short": 0.318,
       "expectancy_r_long": 0.117,
       "expectancy_r_short": -0.14,
-      "oos_prob_tp1": 0.402
+      "oos_prob_tp1": 0.402,
+      "ema20_1d": 173.6487,
+      "rsi_14_1d": 58.89
     },
     {
       "id": "jnj",
@@ -742,7 +778,9 @@
       "wilson_lb_short": 0.363,
       "expectancy_r_long": 0.006,
       "expectancy_r_short": -0.023,
-      "oos_prob_tp1": 0.369
+      "oos_prob_tp1": 0.369,
+      "ema20_1d": 260.3388,
+      "rsi_14_1d": 46.37
     },
     {
       "id": "googl",
@@ -778,7 +816,9 @@
       "wilson_lb_short": 0.388,
       "expectancy_r_long": -0.057,
       "expectancy_r_short": 0.043,
-      "oos_prob_tp1": 0.494
+      "oos_prob_tp1": 0.494,
+      "ema20_1d": 284.2824,
+      "rsi_14_1d": 49.97
     },
     {
       "id": "meta",
@@ -814,7 +854,9 @@
       "wilson_lb_short": 0.377,
       "expectancy_r_long": 0.011,
       "expectancy_r_short": 0.012,
-      "oos_prob_tp1": 0.451
+      "oos_prob_tp1": 0.451,
+      "ema20_1d": 689.808,
+      "rsi_14_1d": 62.97
     },
     {
       "id": "msft",
@@ -850,7 +892,9 @@
       "wilson_lb_short": 0.37,
       "expectancy_r_long": 0.018,
       "expectancy_r_short": -0.007,
-      "oos_prob_tp1": 0.325
+      "oos_prob_tp1": 0.325,
+      "ema20_1d": 461.2711,
+      "rsi_14_1d": 47.49
     },
     {
       "id": "aapl",
@@ -886,7 +930,9 @@
       "wilson_lb_short": 0.261,
       "expectancy_r_long": 0.2,
       "expectancy_r_short": -0.286,
-      "oos_prob_tp1": 0.42
+      "oos_prob_tp1": 0.42,
+      "ema20_1d": 342.3259,
+      "rsi_14_1d": 50.58
     },
     {
       "id": "amzn",
@@ -922,7 +968,9 @@
       "wilson_lb_short": 0.397,
       "expectancy_r_long": -0.046,
       "expectancy_r_short": 0.063,
-      "oos_prob_tp1": 0.373
+      "oos_prob_tp1": 0.373,
+      "ema20_1d": 263.9074,
+      "rsi_14_1d": 63.41
     },
     {
       "id": "tsla",
@@ -958,7 +1006,9 @@
       "wilson_lb_short": 0.35,
       "expectancy_r_long": -0.032,
       "expectancy_r_short": -0.057,
-      "oos_prob_tp1": 0.494
+      "oos_prob_tp1": 0.494,
+      "ema20_1d": 383.0691,
+      "rsi_14_1d": 50.77
     },
     {
       "id": "nvda",
@@ -994,7 +1044,9 @@
       "wilson_lb_short": 0.414,
       "expectancy_r_long": -0.134,
       "expectancy_r_short": 0.107,
-      "oos_prob_tp1": 0.556
+      "oos_prob_tp1": 0.556,
+      "ema20_1d": 140.7135,
+      "rsi_14_1d": 46.19
     }
   ],
   "fetch_statuses": {
