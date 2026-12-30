@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0e14" />
+  <title>Choc des Cours V2 — Cockpit CTO</title>
+  <style>
+    :root {
+      --bg: #0a0e14; --panel: #111824; --panel-2: #172030; --border: #25334a;
+      --text: #e8eef7; --muted: #8ea0bb; --orange: #f97316;
+      --long: #22c55e; --short: #ef4444; --watch: #f59e0b; --neutral: #64748b; --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 14px; }
+
+    .account-box {
+      background: linear-gradient(180deg, #161c26, #111824); border: 1px solid var(--border);
+      border-top: 4px solid var(--orange); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+    }
+    .acc-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .acc-title h1 { margin: 0; font-size: 1.2rem; }
+    .acc-title .sub { font-size: 0.78rem; color: var(--muted); }
+    .sys-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill { background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 0.75rem; }
+    .pill strong { color: var(--orange); }
+    .pill.stale { border-color: rgba(245,158,11,0.6); color: #fde68a; }
+    .acc-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; }
+    .kpi { background: #0d131d; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .kpi label { display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+    .kpi .val, .kpi input { font-size: 1.12rem; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi input { width: 100%; background: transparent; border: none; color: var(--text); padding: 0; outline: none; }
+
+    .box { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+    .box-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .box-head h2 { margin: 0; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.6px; }
+    .hint { font-size: 0.78rem; color: var(--muted); }
+
+    .tri-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .tri-col { background: #0d131d; border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .tri-col h3 { margin: 0 0 8px; font-size: 0.8rem; text-transform: uppercase; display: flex; justify-content: space-between; }
+    .tri-col.trade h3 { color: var(--accent); }
+    .tri-col.watch h3 { color: var(--watch); }
+    .tri-col.no_trade h3 { color: var(--neutral); }
+    .asset-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .asset-btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 9px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .asset-btn.active { border-color: var(--orange); background: #261b12; box-shadow: 0 0 0 1px var(--orange); }
+    .dir-tag { font-size: 0.68rem; font-weight: 800; padding: 1px 5px; border-radius: 4px; }
+    .dir-tag.long { background: rgba(34,197,94,0.18); color: var(--long); }
+    .dir-tag.short { background: rgba(239,68,68,0.18); color: var(--short); }
+    .dir-tag.none { background: rgba(100,116,139,0.2); color: var(--muted); }
+
+    .info-grid, .levels-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+    .info-cell, .lvl-card { background: #0d131d; border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; }
+    .info-cell span, .lvl-card span { display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+    .info-cell strong, .lvl-card strong { display: block; font-size: 0.96rem; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .lvl-card.sl strong { color: var(--short); }
+    .lvl-card.tp strong { color: var(--long); }
+    .lvl-card.entry strong { color: var(--accent); }
+    .lvl-card.best strong { color: var(--orange); }
+
+    .warn-bar { margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 0.8rem; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; }
+    .amber-bar { margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 0.8rem; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: #fde68a; }
+    .ok-bar { margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 0.8rem; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.35); color: #86efac; }
+
+    .checklist-box { margin-top: 10px; padding: 11px 13px; border-radius: 10px; background: #0d131d; border: 1px solid var(--border); font-size: 0.82rem; }
+    .checklist-box h3 { margin: 0 0 8px; font-size: 0.82rem; color: var(--accent); text-transform: uppercase; }
+    .check-item { display: flex; flex-direction: column; gap: 3px; margin-bottom: 9px; padding-bottom: 7px; border-bottom: 1px solid rgba(37,51,74,0.55); }
+    .check-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .check-row { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+    .tf-note { margin-left: 24px; font-size: 0.74rem; color: var(--muted); }
+    .tf-badge { display: inline-block; background: var(--panel-2); border: 1px solid var(--border); color: var(--orange); border-radius: 5px; padding: 1px 6px; font-weight: 700; margin-right: 4px; }
+
+    .fee-box { margin-top: 10px; padding: 11px 13px; border-radius: 10px; background: #161412; border: 1px solid rgba(249,115,22,0.45); font-size: 0.82rem; }
+    .fee-box-head { font-weight: 800; color: var(--orange); margin-bottom: 4px; }
+    .fee-confirm { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+
+    .tv-frame { width: 100%; height: 340px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #0d131d; margin-bottom: 12px; }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 12px; background: #0d131d; border: 1px solid var(--border); border-radius: 10px; font-size: 0.82rem; margin-top: 10px; }
+    .controls-row select, .controls-row input[type="number"] { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; font-size: 0.82rem; }
+    .btn { background: var(--orange); color: #120902; border: none; font-weight: 800; padding: 7px 12px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; text-decoration: none; display: inline-block; }
+    .btn.sec { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+    .actions-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+    .toast { position: fixed; right: 16px; bottom: 16px; background: #1e293b; border: 1px solid var(--orange); color: var(--text); padding: 9px 13px; border-radius: 10px; font-size: 0.82rem; z-index: 50; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="account-box">
+      <div class="acc-header">
+        <div class="acc-title">
+          <h1>CHOC DES COURS V2 — Cockpit CTO</h1>
+          <div class="sub" id="metaSub">Chargement de stats.json…</div>
+        </div>
+        <div class="sys-pills">
+          <div class="pill" id="freshPill">Fraîcheur: <strong>—</strong></div>
+          <div class="pill">Régime 1D: <strong id="regimeVal">—</strong></div>
+          <div class="pill">Crédits: <strong id="creditsVal">—</strong></div>
+          <div class="pill">Bench: <strong id="benchVal">SPY</strong></div>
+        </div>
+      </div>
+      <div class="acc-kpis">
+        <div class="kpi"><label for="soldeInput">Solde CTO (€)</label><input id="soldeInput" type="number" step="10" value="500" /></div>
+        <div class="kpi"><label for="riskPctInput">Risque / trade (%)</label><input id="riskPctInput" type="number" step="0.25" value="1.5" /></div>
+        <div class="kpi"><label>Risque max (€)</label><div class="val" id="risqueMaxVal">7,50 €</div></div>
+        <div class="kpi"><label>Engagé / Restant</label><div class="val" id="exposureVal">0 / 500 €</div></div>
+        <div class="kpi"><label>Trades ouverts</label><div class="val" id="openPosVal">0</div></div>
+        <div class="kpi"><label>P&amp;L Net CTO</label><div class="val" id="pnlNetVal">0,00 €</div></div>
+      </div>
+    </section>
+
+    <div id="fallbackBanner" class="warn-bar hidden" style="margin-bottom:12px;">
+      Aperçu local (fallback) : impossible de lire <code>../data/stats.json</code>. Publie ce fichier dans <code>docs/index.html</code> sur <code>main</code> et active GitHub Pages sur <code>/docs</code>.
+    </div>
+
+    <section class="box">
+      <div class="box-head">
+        <h2>1. Statuts des actifs (TRADE / WATCH / NO TRADE)</h2>
+        <label class="hint" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="longOnlyFilter" />
+          CTO exécutable uniquement (masquer SHORT cash)
+        </label>
+      </div>
+      <div class="tri-grid">
+        <div class="tri-col trade"><h3><span>TRADE</span><span id="countTrade">0</span></h3><div class="asset-list" id="listTrade"></div></div>
+        <div class="tri-col watch"><h3><span>WATCH</span><span id="countWatch">0</span></h3><div class="asset-list" id="listWatch"></div></div>
+        <div class="tri-col no_trade"><h3><span>NO TRADE</span><span id="countNoTrade">0</span></h3><div class="asset-list" id="listNoTrade"></div></div>
+      </div>
+    </section>
+
+    <section class="box">
+      <div class="box-head">
+        <h2 id="detailTitle">2. Fiche de l'actif sélectionné</h2>
+        <span class="hint" id="detailSub">Données relevées par le pipeline</span>
+      </div>
+      <div class="info-grid" id="detailGrid"></div>
+      <div id="cacheWarn" class="amber-bar hidden"></div>
+      <div id="ctoWarn" class="warn-bar hidden"></div>
+    </section>
+
+    <section class="box">
+      <div class="box-head">
+        <h2 id="tvTitle">3. Graphique TradingView &amp; Dimensionnement</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="tvIntervalSelect" aria-label="Échelle de temps TradingView" style="background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:0.8rem;">
+            <option value="60" selected>Échelle 1H (60)</option>
+            <option value="15">Échelle 15m (15)</option>
+            <option value="D">Échelle 1D (D)</option>
+          </select>
+          <button id="copyPlanBtn" class="btn sec" type="button">Copier plan</button>
+          <a id="tvExternal" class="btn" target="_blank" rel="noopener">Ouvrir dans TradingView ↗</a>
+        </div>
+      </div>
+      <div class="tv-frame" id="tvContainer"></div>
+      <div class="levels-grid" id="levelsGrid"></div>
+
+      <div class="controls-row">
+        <label>Frais A/R TR :
+          <select id="feeSelect">
+            <option value="2" selected>Best Price (2 € A/R)</option>
+            <option value="4">Direct Price (4 € A/R)</option>
+          </select>
+        </label>
+        <label>Max positions :
+          <select id="maxPosSelect">
+            <option value="2" selected>2 (250 € max/trade)</option>
+            <option value="4">4 (125 € max/trade)</option>
+            <option value="1">1 (500 € max/trade)</option>
+          </select>
+        </label>
+        <label>Plafond expo (%):
+          <select id="maxExpoSelect">
+            <option value="80" selected>80 % du solde</option>
+            <option value="100">100 % du solde</option>
+            <option value="60">60 % du solde</option>
+          </select>
+        </label>
+        <label>Volatilité :
+          <select id="volFactorSelect">
+            <option value="auto" selected>Auto ATR</option>
+            <option value="0.7">Prudent (-30%)</option>
+            <option value="1.15">Calme (+15%)</option>
+          </select>
+        </label>
+        <label>FX USD/EUR : <input id="fxInput" type="number" step="0.005" value="0.935" style="width:76px;" /></label>
+      </div>
+
+      <div id="sizingVerdict" class="ok-bar"></div>
+
+      <div class="checklist-box">
+        <h3>Check-list rapide sur TradingView (10 sec)</h3>
+        <div class="check-item">
+          <label class="check-row"><input class="tv-check" type="checkbox" /><span>Tendance alignée et pas de résistance bloquante avant TP1.</span></label>
+          <div class="tf-note"><span class="tf-badge">1D + 1H</span> À surveiller : EMA 20 / EMA 50, SPY en contexte et niveaux horizontaux.</div>
+        </div>
+        <div class="check-item">
+          <label class="check-row"><input class="tv-check" type="checkbox" /><span>Élan sain, pas en surchauffe (&lt; 70 pour un LONG) et volume cohérent.</span></label>
+          <div class="tf-note"><span class="tf-badge">1H / 15m</span> À surveiller : RSI (14) et histogramme/barres de Volume.</div>
+        </div>
+        <div class="check-item">
+          <label class="check-row"><input class="tv-check" type="checkbox" /><span>Pas d'earnings / annonce majeure dans les 24–48 h (risque de gap).</span></label>
+          <div class="tf-note"><span class="tf-badge">1D</span> À surveiller : icône Earnings (E) en bas du graphique + calendrier macro.</div>
+        </div>
+        <div class="hint" style="margin-top:6px;">Astuce : TradingView ouvre bien l'intervalle choisi via l'URL, mais garde tes indicateurs (EMA, RSI, Volume) enregistrés dans ton modèle TradingView.</div>
+      </div>
+
+      <div class="fee-box" id="feeValidationBox">
+        <div class="fee-box-head">Validation des frais Trade Republic avant ouverture</div>
+        <div id="feeValidationText">Sélectionne un trade CTO valide pour vérifier l'impact des frais.</div>
+        <label class="fee-confirm">
+          <input type="checkbox" id="feeConfirmCheck" />
+          <span>Je confirme avoir vérifié les frais fixes A/R, le capital restant et le sens exécutable sur mon CTO.</span>
+        </label>
+        <div style="margin-top:8px;">
+          <button id="openTradeBtn" class="btn" disabled>Ouvrir ce trade dans mon suivi CTO</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="box">
+      <div class="box-head">
+        <h2>4. Mes positions CTO (BE net / SL → TP1)</h2>
+        <button id="clearClosedBtn" class="btn sec">Purger clôturées</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Actif</th><th>Sens</th><th>Ticket (€)</th><th>Entrée</th><th>SL actif</th><th>TP1</th><th>TP2 (est.)</th><th>État</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="positionsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STORAGE_KEY = "choc_cto_positions_v6";
+    const FALLBACK = {
+      generated_at: "2026-12-30T08:10:00+00:00", api_credits_used: 53, api_credits_budget: 53,
+      market_regime_1d: "neutral", benchmark_symbol: "SPY",
+      summary: { assets_total: 26, signals_trade: 4, signals_watch: 19, signals_no_trade: 3, open_positions: 4 },
+      alerts: [
+        { id: "soun", symbol: "SOUN", side: "short", confidence: "moyen", edge_score: 0.73, entry: 2.67, sl: 2.7622, tp1: 2.5316 },
+        { id: "mara", symbol: "MARA", side: "short", confidence: "moyen", edge_score: 0.71, entry: 4.745, sl: 4.9043, tp1: 4.5061 },
+        { id: "aal",  symbol: "AAL",  side: "short", confidence: "moyen", edge_score: 0.69, entry: 12.155, sl: 12.2973, tp1: 11.9415 },
+        { id: "intc", symbol: "INTC", side: "short", confidence: "moyen", edge_score: 0.66, entry: 57.53, sl: 58.5691, tp1: 55.9714 }
+      ],
+      assets: [
+        { id: "soun", symbol: "SOUN", name: "SoundHound AI", category: "equity", fetch_status_1h: "ok_inc", fetch_status_1d: "ok_inc", last_price: 2.67, atr_1h: 0.08, atr_pct_1h: 3.0, status: "trade", side: "short", edge_score: 0.73, confidence: "moyen" },
+        { id: "mara", symbol: "MARA", name: "MARA Holdings", category: "equity", fetch_status_1h: "ok_inc", fetch_status_1d: "ok_inc", last_price: 4.745, atr_1h: 0.14, atr_pct_1h: 2.95, status: "trade", side: "short", edge_score: 0.71, confidence: "moyen" },
+        { id: "aal",  symbol: "AAL",  name: "American Airlines", category: "equity", fetch_status_1h: "ok_inc", fetch_status_1d: "ok_inc", last_price: 12.155, atr_1h: 0.21, atr_pct_1h: 1.73, status: "trade", side: "short", edge_score: 0.69, confidence: "moyen" },
+        { id: "intc", symbol: "INTC", name: "Intel Corp", category: "equity", fetch_status_1h: "ok_inc", fetch_status_1d: "ok_inc", last_price: 57.53, atr_1h: 0.92, atr_pct_1h: 1.60, status: "trade", side: "short", edge_score: 0.66, confidence: "moyen" },
+        { id: "eurusd", symbol: "EUR/USD", name: "Euro / U.S. Dollar", category: "forex", fetch_status_1h: "ok_inc", fetch_status_1d: "ok_inc", last_price: 1.0626, atr_1h: 0.0012, atr_pct_1h: 0.11, status: "watch", side: "none" }
+      ]
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n, d = 4) => (typeof n === "number" && Number.isFinite(n) ? n.toFixed(d) : "—");
+    let currentData = FALLBACK;
+    let selectedSymbol = "SOUN";
+    let positions = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(showToast._tm);
+      showToast._tm = setTimeout(() => t.classList.add("hidden"), 2200);
+    }
+    function savePositions() { localStorage.setItem(STORAGE_KEY, JSON.stringify(positions)); }
+    function toTvSymbol(a) {
+      const s = (a.symbol || "").toUpperCase();
+      return s.includes("/") ? "FX:" + s.replace("/", "") : s;
+    }
+    function getExposureStats() {
+      const solde = Math.max(50, parseFloat($("soldeInput").value) || 500);
+      const maxExpoPct = parseFloat($("maxExpoSelect").value) || 80;
+      const openList = positions.filter(p => p.status === "open");
+      const engaged = openList.reduce((acc, p) => acc + (p.ticketEur || 0), 0);
+      const capTotal = solde * (maxExpoPct / 100);
+      const remaining = Math.max(0, capTotal - engaged);
+      return { solde, engaged, capTotal, remaining, openCount: openList.length };
+    }
+
+    function updateFreshnessBadge(iso) {
+      const pill = $("freshPill");
+      if (!iso) { pill.innerHTML = "Fraîcheur: <strong>—</strong>"; pill.classList.remove("stale"); return; }
+      const ageHours = (Date.now() - Date.parse(iso)) / 36e5;
+      if (!Number.isFinite(ageHours)) { pill.innerHTML = "Fraîcheur: <strong>—</strong>"; return; }
+      const stale = ageHours > 3;
+      pill.classList.toggle("stale", stale);
+      pill.innerHTML = `Fraîcheur: <strong>${ageHours < 1 ? `${Math.round(ageHours * 60)} min` : `${ageHours.toFixed(1)} h`}</strong>`;
+    }
+
+    function computeSizing(asset) {
+      const al = asset.alert;
+      const entry = al?.entry ?? asset.last_price;
+      const sl = al?.sl;
+      const tp1 = al?.tp1;
+      const side = (asset.side || "long").toLowerCase();
+      const { solde, remaining } = getExposureStats();
+      const riskPct = Math.max(0.1, parseFloat($("riskPctInput").value) || 1.5);
+      const feeAR = parseFloat($("feeSelect").value) || 2;
+      const maxPos = parseInt($("maxPosSelect").value, 10) || 2;
+      const volMode = $("volFactorSelect").value;
+      const capTicket = solde / maxPos;
+
+      if (!entry || !sl || !tp1 || entry === sl) {
+        return { valid: false, reason: "Pas de niveaux Entry / SL / TP1 complets pour dimensionner un trade.", bestEur: 0, tp2: null, rrNet: 0, gainNetTp1: 0, feeAR };
+      }
+
+      const riskRel = Math.abs(entry - sl) / entry;
+      const rewRel = Math.abs(tp1 - entry) / entry;
+      const riskBudgetEur = solde * (riskPct / 100);
+      const volMult = volMode === "auto" ? ((asset.atr_pct_1h || 0) >= 2.8 ? 0.75 : 1) : (parseFloat(volMode) || 1);
+      const rawBest = Math.min(capTicket * volMult, riskRel > 0 ? riskBudgetEur / riskRel : 0, remaining);
+      const bestEur = Math.max(0, Math.round(rawBest));
+
+      const gainBrutTp1 = bestEur * rewRel;
+      const gainNetTp1 = gainBrutTp1 - feeAR;
+      const lossBrutSl = bestEur * riskRel + feeAR;
+      const rrNet = lossBrutSl > 0 ? gainNetTp1 / lossBrutSl : 0;
+      const tp2 = al?.tp2 ?? (entry + (tp1 - entry) * 1.8);
+      const isShortCash = side === "short" && (asset.category || "") !== "forex";
+
+      let valid = true;
+      let reason = `Meilleure somme : ${bestEur.toFixed(0)} € · Gain net TP1 est. ${gainNetTp1.toFixed(2)} € · R:R net ${rrNet.toFixed(2)}R`;
+      if (isShortCash) { valid = false; reason = "Bloqué en CTO cash : signal SHORT non exécutable en vente à découvert au comptant."; }
+      else if (remaining < 20 || bestEur < 20) { valid = false; reason = `Plafond d'exposition atteint (reste ${remaining.toFixed(0)} €). Clôture une position ou augmente le plafond.`; }
+      else if (gainNetTp1 <= 0 || rrNet < 1.2) { valid = false; reason = `À éviter : après ${feeAR} € de frais A/R, le gain net TP1 (${gainNetTp1.toFixed(2)} € / ${rrNet.toFixed(2)}R) est trop faible.`; }
+
+      return { valid, reason, bestEur, entry, sl, tp1, tp2, side, feeAR, rrNet, gainNetTp1 };
+    }
+
+    function renderPositions() {
+      const { engaged, capTotal, openCount } = getExposureStats();
+      const pnlTotal = positions.filter(p => p.status === "closed").reduce((acc, p) => acc + (p.pnlEur || 0), 0);
+      const solde = parseFloat($("soldeInput").value) || 500;
+      const riskPct = parseFloat($("riskPctInput").value) || 1.5;
+
+      $("openPosVal").textContent = openCount;
+      $("exposureVal").textContent = `${engaged.toFixed(0)} / ${capTotal.toFixed(0)} €`;
+      $("pnlNetVal").textContent = `${pnlTotal >= 0 ? "+" : ""}${pnlTotal.toFixed(2).replace(".", ",")} €`;
+      $("risqueMaxVal").textContent = `${((solde * riskPct) / 100).toFixed(2).replace(".", ",")} €`;
+
+      $("positionsBody").innerHTML = positions.map((p, idx) => {
+        const slActive = p.slMode === "tp1" ? p.tp1 : (p.slMode === "be" ? p.slBreakEven : p.sl);
+        const stateLabel = p.status === "closed"
+          ? `Clôturé (${p.pnlEur >= 0 ? "+" : ""}${p.pnlEur.toFixed(2)} €)`
+          : (p.slMode === "tp1" ? "Ouvert • SL à TP1" : (p.slMode === "be" ? "Ouvert • BE net" : "Ouvert"));
+        return `<tr>
+          <td><strong>${p.symbol}</strong></td>
+          <td>${p.side.toUpperCase()}</td>
+          <td>${p.ticketEur.toFixed(0)} €</td>
+          <td>${fmt(p.entry, 4)}</td>
+          <td>${fmt(slActive, 4)}</td>
+          <td>${fmt(p.tp1, 4)}</td>
+          <td>${fmt(p.tp2, 4)}</td>
+          <td>${stateLabel}</td>
+          <td class="actions-cell">
+            ${p.status === "open" ? `
+              <button class="btn sec" onclick="setSlMode(${idx}, 'be')">SL → BE net</button>
+              <button class="btn sec" onclick="setSlMode(${idx}, 'tp1')">SL → TP1</button>
+              <button class="btn sec" onclick="closePos(${idx}, 'tp1')">Clôturer TP1</button>
+              <button class="btn sec" onclick="closePos(${idx}, 'sl')">Clôturer SL</button>
+            ` : ""}
+          </td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="9" class="hint">Aucune position enregistrée dans ton suivi CTO.</td></tr>`;
+    }
+
+    window.setSlMode = (idx, mode) => {
+      const p = positions[idx];
+      if (!p || p.status !== "open") return;
+      const feePct = (p.feeAR || 2) / Math.max(50, p.ticketEur);
+      p.slBreakEven = p.side === "short" ? p.entry * (1 - feePct) : p.entry * (1 + feePct);
+      p.slMode = mode;
+      savePositions(); renderPositions();
+      showToast(mode === "tp1" ? `SL monté à TP1 sur ${p.symbol}` : `SL passé en Break-Even net sur ${p.symbol}`);
+    };
+
+    window.closePos = (idx, outcome) => {
+      const p = positions[idx];
+      if (!p || p.status !== "open") return;
+      const rewRel = Math.abs(p.tp1 - p.entry) / p.entry;
+      const riskRel = Math.abs(p.entry - p.sl) / p.entry;
+      let pnl = -p.feeAR;
+      if (outcome === "tp1") pnl += p.ticketEur * rewRel;
+      else if (p.slMode === "tp1") pnl += p.ticketEur * rewRel;
+      else if (p.slMode === "be") pnl += 0;
+      else pnl -= p.ticketEur * riskRel;
+      p.status = "closed";
+      p.pnlEur = pnl;
+      savePositions(); renderPositions();
+    };
+
+    function mergeAssets(data) {
+      const alertMap = new Map((data.alerts || []).map(a => [a.symbol, a]));
+      const assets = (data.assets || []).map(a => {
+        const al = alertMap.get(a.symbol);
+        return { ...a, status: a.status || (al ? "trade" : "watch"), side: a.side || al?.side || "none", alert: al || null };
+      });
+      (data.alerts || []).forEach(al => {
+        if (!assets.some(a => a.symbol === al.symbol)) {
+          assets.unshift({ id: al.id, symbol: al.symbol, category: "equity", status: "trade", side: al.side, last_price: al.entry, edge_score: al.edge_score, confidence: al.confidence, alert: al });
+        }
+      });
+      return assets;
+    }
+
+    function renderLists(assets) {
+      const longOnly = $("longOnlyFilter").checked;
+      const filtered = longOnly ? assets.filter(a => (a.side || "").toLowerCase() !== "short" || a.category === "forex") : assets;
+      const groups = { trade: [], watch: [], no_trade: [] };
+      filtered.forEach(a => (groups[groups[a.status] ? a.status : "watch"]).push(a));
+      [["trade", "listTrade", "countTrade"], ["watch", "listWatch", "countWatch"], ["no_trade", "listNoTrade", "countNoTrade"]].forEach(([k, lid, cid]) => {
+        $(cid).textContent = groups[k].length;
+        $(lid).innerHTML = groups[k].map(a => {
+          const d = (a.side || "none").toLowerCase();
+          return `<button class="asset-btn ${a.symbol === selectedSymbol ? "active" : ""}" data-sym="${a.symbol}">
+            <span>${a.symbol}</span><span class="dir-tag ${d === "long" || d === "short" ? d : "none"}">${d === "none" ? "—" : d.toUpperCase()}</span>
+          </button>`;
+        }).join("") || `<span class="hint">Aucun</span>`;
+        $(lid).querySelectorAll(".asset-btn").forEach(b => b.onclick = () => { selectedSymbol = b.dataset.sym; renderLists(assets); renderSelected(assets); });
+      });
+    }
+
+    function allTvChecksOk() { return Array.from(document.querySelectorAll(".tv-check")).every(c => c.checked); }
+    function syncOpenButton(sz) { $("openTradeBtn").disabled = !(sz.valid && allTvChecksOk() && $("feeConfirmCheck").checked); }
+
+    function renderSelected(assets) {
+      const a = assets.find(x => x.symbol === selectedSymbol) || assets[0];
+      if (!a) return;
+      const al = a.alert;
+      $("detailTitle").textContent = `2. Fiche : ${a.symbol} (${(a.status || "watch").toUpperCase()})`;
+      $("detailSub").textContent = a.name || a.category || "—";
+
+      const cells = [
+        ["Symbole", a.symbol], ["Catégorie", a.category || "—"], ["Statut", (a.status || "—").toUpperCase()],
+        ["Sens", (a.side || "—").toUpperCase()], ["Dernier prix", a.last_price ?? al?.entry ?? "—"],
+        ["Edge score", al?.edge_score ?? a.edge_score ?? "—"], ["Confiance", al?.confidence ?? a.confidence ?? "—"],
+        ["ATR 1h", a.atr_1h ?? "—"], ["ATR 1h %", a.atr_pct_1h != null ? `${fmt(a.atr_pct_1h, 2)}%` : "—"],
+        ["Fetch 1h / 1d", `${a.fetch_status_1h || "—"} / ${a.fetch_status_1d || "—"}`],
+        ["Source", a.data_source || "twelve_data"], ["Régime 1D", currentData.market_regime_1d || "—"]
+      ];
+      $("detailGrid").innerHTML = cells.map(([k, v]) => `<div class="info-cell"><span>${k}</span><strong>${v}</strong></div>`).join("");
+
+      const fetchInfo = `${a.fetch_status_1h || ""} ${a.fetch_status_1d || ""}`.toLowerCase();
+      const isCached = fetchInfo.includes("cache") || fetchInfo.includes("err") || fetchInfo.includes("fallback");
+      $("cacheWarn").textContent = "Attention : un des appels 1h/1d indique du cache ou un état dégradé. Vérifie le prix sur TradingView et Trade Republic.";
+      $("cacheWarn").classList.toggle("hidden", !isCached);
+
+      const isShortCash = (a.side || "").toLowerCase() === "short" && (a.category || "") !== "forex";
+      $("ctoWarn").textContent = "Signal SHORT : vente à découvert cash non disponible sur un CTO Trade Republic classique (repère uniquement).";
+      $("ctoWarn").classList.toggle("hidden", !isShortCash);
+
+      const tvSym = toTvSymbol(a);
+      const tvInterval = $("tvIntervalSelect").value || "60";
+      $("tvTitle").textContent = `3. Graphique TradingView (${tvSym} • ${tvInterval}) & Dimensionnement`;
+      $("tvExternal").href = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}&interval=${encodeURIComponent(tvInterval)}`;
+      $("tvContainer").innerHTML = `<iframe src="https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(tvSym)}&interval=${encodeURIComponent(tvInterval)}&theme=dark&style=1&locale=fr" style="width:100%;height:100%;border:0;" loading="lazy"></iframe>`;
+
+      const sz = computeSizing(a);
+      $("levelsGrid").innerHTML = `
+        <div class="lvl-card entry"><span>Entrée</span><strong>${sz.entry != null ? fmt(sz.entry, 4) : "—"}</strong></div>
+        <div class="lvl-card sl"><span>Stop Loss</span><strong>${sz.sl != null ? fmt(sz.sl, 4) : "—"}</strong></div>
+        <div class="lvl-card tp"><span>TP1</span><strong>${sz.tp1 != null ? fmt(sz.tp1, 4) : "—"}</strong></div>
+        <div class="lvl-card tp"><span>TP2 (est.)</span><strong>${sz.tp2 != null ? fmt(sz.tp2, 4) : "—"}</strong></div>
+        <div class="lvl-card best"><span>Meilleure somme</span><strong>${sz.valid ? `${sz.bestEur.toFixed(0)} €` : "0 €"}</strong></div>
+      `;
+
+      const verdict = $("sizingVerdict");
+      verdict.textContent = sz.reason;
+      verdict.className = sz.valid ? "ok-bar" : "warn-bar";
+
+      $("feeValidationText").textContent = sz.valid
+        ? `Ticket conseillé : ${sz.bestEur.toFixed(0)} € · Frais A/R estimés : ${sz.feeAR.toFixed(0)} € · Gain net estimé à TP1 : ${sz.gainNetTp1.toFixed(2)} € (coche la check-list TradingView puis les frais).`
+        : "Ouverture bloquée : signal non exécutable en CTO cash, plafond d'exposition atteint ou rendement net insuffisant après frais.";
+
+      document.querySelectorAll(".tv-check").forEach(c => { c.checked = false; c.disabled = !sz.valid; });
+      $("feeConfirmCheck").checked = false;
+      $("feeConfirmCheck").disabled = !sz.valid;
+      syncOpenButton(sz);
+
+      $("copyPlanBtn").onclick = () => {
+        const txt = `${a.symbol} (${(a.side || "").toUpperCase()}) | TF ${tvInterval} | Ticket ${sz.bestEur.toFixed(0)} € | Entry ${fmt(sz.entry, 4)} | SL ${fmt(sz.sl, 4)} | TP1 ${fmt(sz.tp1, 4)} | TP2 est. ${fmt(sz.tp2, 4)}`;
+        navigator.clipboard?.writeText(txt).then(() => showToast("Plan copié")).catch(() => showToast("Copie impossible"));
+      };
+
+      $("openTradeBtn").onclick = () => {
+        if (!sz.valid || !allTvChecksOk() || !$("feeConfirmCheck").checked) return;
+        positions.unshift({
+          symbol: a.symbol, side: sz.side, ticketEur: sz.bestEur,
+          entry: sz.entry, sl: sz.sl, tp1: sz.tp1, tp2: sz.tp2,
+          feeAR: sz.feeAR, slMode: "initial", slBreakEven: sz.sl, status: "open"
+        });
+        savePositions(); renderPositions(); renderSelected(assets);
+        showToast(`Position ouverte : ${a.symbol} (${sz.bestEur.toFixed(0)} €)`);
+      };
+    }
+
+    function renderAll(data, isFallback = false) {
+      currentData = data;
+      $("metaSub").textContent = `MAJ : ${data.generated_at || "—"}`;
+      updateFreshnessBadge(data.generated_at);
+      $("regimeVal").textContent = data.market_regime_1d || "—";
+      $("creditsVal").textContent = `${data.api_credits_used ?? "—"} / ${data.api_credits_budget ?? "—"}`;
+      $("benchVal").textContent = data.benchmark_symbol || "SPY";
+      $("fallbackBanner").classList.toggle("hidden", !isFallback);
+
+      const assets = mergeAssets(data);
+      if (!assets.some(a => a.symbol === selectedSymbol) && assets[0]) selectedSymbol = assets[0].symbol;
+      renderLists(assets);
+      renderSelected(assets);
+      renderPositions();
+
+      const refreshAsset = () => { renderSelected(assets); renderPositions(); };
+      ["soldeInput", "riskPctInput", "fxInput"].forEach(id => $(id).oninput = refreshAsset);
+      ["feeSelect", "maxPosSelect", "maxExpoSelect", "volFactorSelect", "tvIntervalSelect"].forEach(id => $(id).onchange = refreshAsset);
+      $("longOnlyFilter").onchange = () => renderLists(assets);
+      const syncHandler = () => syncOpenButton(computeSizing(assets.find(x => x.symbol === selectedSymbol) || assets[0]));
+      document.querySelectorAll(".tv-check").forEach(c => c.onchange = syncHandler);
+      $("feeConfirmCheck").onchange = syncHandler;
+    }
+
+    $("clearClosedBtn").onclick = () => { positions = positions.filter(p => p.status === "open"); savePositions(); renderPositions(); };
+
+    (async () => {
+      try {
+        const res = await fetch(`../data/stats.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        renderAll(await res.json(), false);
+      } catch {
+        renderAll(FALLBACK, true);
+      }
+    })();
+  </script>
+</body>
+</html>
