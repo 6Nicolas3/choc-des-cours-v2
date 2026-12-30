@@ -29,19 +29,6 @@
       "opened_at": "2026-12-29T20:36:52+00:00"
     },
     {
-      "id": "mara",
-      "symbol": "MARA",
-      "side": "short",
-      "entry": 4.735,
-      "sl": 4.891,
-      "tp1": 4.501,
-      "tp2": 4.267,
-      "edge_score": 0.71,
-      "confidence": "moyen",
-      "status": "open",
-      "opened_at": "2026-12-29T20:36:52+00:00"
-    },
-    {
       "id": "aal",
       "symbol": "AAL",
       "side": "short",
@@ -66,6 +53,19 @@
       "confidence": "moyen",
       "status": "open",
       "opened_at": "2026-12-30T15:48:09+00:00"
+    },
+    {
+      "id": "mara",
+      "symbol": "MARA",
+      "side": "short",
+      "entry": 4.49,
+      "sl": 4.6514,
+      "tp1": 4.2479,
+      "tp2": 4.0058,
+      "edge_score": 0.7,
+      "confidence": "moyen",
+      "status": "open",
+      "opened_at": "2026-12-30T17:42:49+00:00"
     }
   ],
   "closed": [
@@ -85,6 +85,23 @@
       "exit_price": 12.51,
       "pnl_r": -2.0,
       "closed_at": "2026-12-30T14:51:52+00:00"
+    },
+    {
+      "id": "mara",
+      "symbol": "MARA",
+      "side": "short",
+      "entry": 4.735,
+      "sl": 4.891,
+      "tp1": 4.501,
+      "tp2": 4.267,
+      "edge_score": 0.71,
+      "confidence": "moyen",
+      "status": "closed",
+      "opened_at": "2026-12-29T20:36:52+00:00",
+      "close_reason": "tp1",
+      "exit_price": 4.49,
+      "pnl_r": 1.571,
+      "closed_at": "2026-12-30T17:42:49+00:00"
     }
   ]
 }
