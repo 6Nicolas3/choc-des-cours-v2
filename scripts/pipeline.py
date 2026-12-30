@@ -1,6 +1,8 @@
 import datetime as dt
 import json
+import os
 from typing import Dict, List
+from zoneinfo import ZoneInfo
 
 from backtest import evaluate_signal
 from config import (
@@ -17,6 +19,9 @@ from features import _to_float, extract_features
 from fetcher import CreditBudgetExceeded, TwelveDataFetcher
 from ledger import load_ledger, reconcile_ledger, save_ledger, upsert_open_signals
 from validate_output import validate_stats_payload
+
+PARIS_TZ = ZoneInfo("Europe/Paris")
+NY_TZ = ZoneInfo("America/New_York")
 
 
 def _compute_market_regime(bench_1d: List[dict]) -> str:
@@ -52,21 +57,69 @@ def _build_alerts(assets_out: List[dict]) -> List[dict]:
     return alerts[:6]
 
 
+def _in_minutes_window(now_local: dt.datetime, start_hm: tuple[int, int], end_hm: tuple[int, int]) -> bool:
+    if now_local.weekday() >= 5:
+        return False
+    cur = now_local.hour * 60 + now_local.minute
+    start = start_hm[0] * 60 + start_hm[1]
+    end = end_hm[0] * 60 + end_hm[1]
+    return start <= cur <= end
+
+
+def _is_market_open_1h(asset: dict, now_utc: dt.datetime, mode: str) -> bool:
+    if mode == "force_all":
+        return True
+
+    sym = (asset.get("symbol") or "").upper()
+    cat = (asset.get("category") or "").lower()
+    now_paris = now_utc.astimezone(PARIS_TZ)
+    now_ny = now_utc.astimezone(NY_TZ)
+
+    # Forex / EUR/USD : suivi sur la plage ouvrée française (évite la nuit)
+    if "/" in sym or "forex" in cat:
+        return _in_minutes_window(now_paris, (8, 55), (22, 20))
+
+    # Europe (Euronext Paris)
+    if sym == "TTE" or "eu" in cat or "europe" in cat:
+        return _in_minutes_window(now_paris, (9, 0), (17, 45))
+
+    # US (NYSE / Nasdaq) : fuseau natif New York (gère mars/novembre sans trou)
+    return _in_minutes_window(now_ny, (9, 30), (16, 15))
+
+
+def _should_fetch_1d(now_utc: dt.datetime, mode: str) -> bool:
+    if mode in ("force_all", "eod"):
+        return True
+    env_flag = os.getenv("PIPELINE_FETCH_1D", "").strip().lower()
+    if env_flag in ("1", "true", "yes"):
+        return True
+
+    now_ny = now_utc.astimezone(NY_TZ)
+    # 1 seule passe 1d après la clôture US (lun-ven, ~16h15-17h00 NY)
+    return now_ny.weekday() < 5 and (16 * 60 + 15) <= (now_ny.hour * 60 + now_ny.minute) <= (17 * 60 + 5)
+
+
 def run_pipeline() -> dict:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    now_iso = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
+    now_utc = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    now_iso = now_utc.isoformat()
+    mode = os.getenv("PIPELINE_MODE", "auto").strip().lower()
 
     fetcher = TwelveDataFetcher(max_credits=MAX_CREDITS_PER_RUN)
     fetch_statuses: Dict[str, str] = {}
 
-    bench_1d, bench_status = [], "skipped"
-    try:
-        bench_1d, bench_status = fetcher.fetch_incremental(
-            BENCHMARK_SYMBOL, "1day", initial_outputsize=400, refresh_outputsize=30
-        )
-    except CreditBudgetExceeded as exc:
-        bench_status = f"budget_cap:{exc}"
-        bench_1d = fetcher.load_cache(BENCHMARK_SYMBOL, "1day")
+    fetch_1d_now = _should_fetch_1d(now_utc, mode)
+
+    bench_1d = fetcher.load_cache(BENCHMARK_SYMBOL, "1day")
+    bench_status = "cache_only"
+    if fetch_1d_now or not bench_1d:
+        try:
+            bench_1d, bench_status = fetcher.fetch_incremental(
+                BENCHMARK_SYMBOL, "1day", initial_outputsize=400, refresh_outputsize=30
+            )
+        except CreditBudgetExceeded as exc:
+            bench_status = f"budget_cap:{exc}"
+            bench_1d = fetcher.load_cache(BENCHMARK_SYMBOL, "1day")
     fetch_statuses[f"{BENCHMARK_SYMBOL}_1day"] = bench_status
 
     market_regime_1d = _compute_market_regime(bench_1d)
@@ -77,16 +130,22 @@ def run_pipeline() -> dict:
     for asset in ASSETS:
         aid = asset["id"]
         sym = asset["symbol"]
-        rows_1h, st_1h = [], "skipped"
-        rows_1d, st_1d = [], "skipped"
+        rows_1h = fetcher.load_cache(sym, "1h")
+        rows_1d = fetcher.load_cache(sym, "1day")
+        st_1h = "cache_only" if rows_1h else "skipped"
+        st_1d = "cache_only" if rows_1d else "skipped"
+
+        open_1h = _is_market_open_1h(asset, now_utc, mode)
 
         try:
-            rows_1h, st_1h = fetcher.fetch_incremental(
-                sym, "1h", initial_outputsize=1200, refresh_outputsize=60
-            )
-            rows_1d, st_1d = fetcher.fetch_incremental(
-                sym, "1day", initial_outputsize=400, refresh_outputsize=30
-            )
+            if open_1h:
+                rows_1h, st_1h = fetcher.fetch_incremental(
+                    sym, "1h", initial_outputsize=1200, refresh_outputsize=60
+                )
+            if fetch_1d_now or not rows_1d:
+                rows_1d, st_1d = fetcher.fetch_incremental(
+                    sym, "1day", initial_outputsize=400, refresh_outputsize=30
+                )
         except CreditBudgetExceeded:
             rows_1h = fetcher.load_cache(sym, "1h")
             rows_1d = fetcher.load_cache(sym, "1day")
