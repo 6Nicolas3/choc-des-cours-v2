@@ -19,6 +19,7 @@ from features import _to_float, extract_features
 from fetcher import CreditBudgetExceeded, TwelveDataFetcher
 from ledger import load_ledger, reconcile_ledger, save_ledger, upsert_open_signals
 from validate_output import validate_stats_payload
+from indicators_1d import compute_1d_indicators
 
 PARIS_TZ = ZoneInfo("Europe/Paris")
 NY_TZ = ZoneInfo("America/New_York")
