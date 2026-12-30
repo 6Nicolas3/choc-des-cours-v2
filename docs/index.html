@@ -122,7 +122,7 @@
     </section>
 
     <div id="fallbackBanner" class="warn-bar hidden" style="margin-bottom:12px;">
-      Aperçu local (fallback) : impossible de lire <code>../data/stats.json</code>. Publie ce fichier dans <code>docs/index.html</code> sur <code>main</code> et active GitHub Pages sur <code>/docs</code>.
+      Aperçu local (fallback) : impossible de lire <code>data/stats.json</code> depuis GitHub. Vérifie ta connexion ou que le dépôt est bien public.
     </div>
 
     <section class="box">
@@ -251,6 +251,7 @@
 
   <script>
     const STORAGE_KEY = "choc_cto_positions_v6";
+    const STATS_URL = "https://raw.githubusercontent.com/6Nicolas3/choc-des-cours-v2/main/data/stats.json";
     const FALLBACK = {
       generated_at: "2026-12-30T08:10:00+00:00", api_credits_used: 53, api_credits_budget: 53,
       market_regime_1d: "neutral", benchmark_symbol: "SPY",
@@ -543,7 +544,7 @@
 
     (async () => {
       try {
-        const res = await fetch(`../data/stats.json?t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`${STATS_URL}?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         renderAll(await res.json(), false);
       } catch {
