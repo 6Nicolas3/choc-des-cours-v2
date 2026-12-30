@@ -3,19 +3,6 @@
   "entries": [],
   "open": [
     {
-      "id": "aal",
-      "symbol": "AAL",
-      "side": "short",
-      "entry": 12.14,
-      "sl": 12.2797,
-      "tp1": 11.9305,
-      "tp2": 11.721,
-      "edge_score": 0.69,
-      "confidence": "moyen",
-      "status": "open",
-      "opened_at": "2026-12-29T20:36:52+00:00"
-    },
-    {
       "id": "intc",
       "symbol": "INTC",
       "side": "short",
@@ -53,7 +40,38 @@
       "confidence": "moyen",
       "status": "open",
       "opened_at": "2026-12-29T20:36:52+00:00"
+    },
+    {
+      "id": "aal",
+      "symbol": "AAL",
+      "side": "short",
+      "entry": 12.51,
+      "sl": 12.6886,
+      "tp1": 12.242,
+      "tp2": 11.9741,
+      "edge_score": 0.69,
+      "confidence": "moyen",
+      "status": "open",
+      "opened_at": "2026-12-30T14:51:52+00:00"
     }
   ],
-  "closed": []
+  "closed": [
+    {
+      "id": "aal",
+      "symbol": "AAL",
+      "side": "short",
+      "entry": 12.14,
+      "sl": 12.2797,
+      "tp1": 11.9305,
+      "tp2": 11.721,
+      "edge_score": 0.69,
+      "confidence": "moyen",
+      "status": "closed",
+      "opened_at": "2026-12-29T20:36:52+00:00",
+      "close_reason": "sl",
+      "exit_price": 12.51,
+      "pnl_r": -2.0,
+      "closed_at": "2026-12-30T14:51:52+00:00"
+    }
+  ]
 }
