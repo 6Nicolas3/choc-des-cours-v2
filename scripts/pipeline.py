@@ -17,9 +17,9 @@ from config import (
 )
 from features import _to_float, extract_features
 from fetcher import CreditBudgetExceeded, TwelveDataFetcher
+from indicators_1d import compute_1d_indicators
 from ledger import load_ledger, reconcile_ledger, save_ledger, upsert_open_signals
 from validate_output import validate_stats_payload
-from indicators_1d import compute_1d_indicators
 
 PARIS_TZ = ZoneInfo("Europe/Paris")
 NY_TZ = ZoneInfo("America/New_York")
@@ -162,6 +162,7 @@ def run_pipeline() -> dict:
             latest_prices[aid] = float(last_price)
 
         sig = evaluate_signal(rows_1h, feats, market_regime_1d)
+        ind_1d = compute_1d_indicators(rows_1d)
 
         assets_out.append({
             "id": aid,
@@ -173,6 +174,7 @@ def run_pipeline() -> dict:
             "fetch_status_1d": st_1d,
             **feats,
             **sig,
+            **ind_1d,
         })
 
     ledger = load_ledger(LEDGER_FILE)
